@@ -1,6 +1,7 @@
 // Copyright (c) 2016 Sift Science. All rights reserved.
 
 @import XCTest;
+#import "XCTestCase+SiftCollector.h"
 #import "XCTestCase+Swizzling.h"
 #import "SiftKeychain+Testing.h"
 
@@ -35,22 +36,11 @@
 }
 
 - (void)testCoder {
-    NSDictionary *expect, *actual;
-    NSData *data;
-
     // Test empty object.
-    expect = SFMakeEmptyIosDeviceProperties();
+    NSDictionary *expect = SFMakeEmptyIosDeviceProperties();
     XCTAssertEqual(0, expect.count);
 
-    if (@available(iOS 11.0, macCatalyst 13.0, macOS 10.13, tvOS 11, *)) {
-        data = [NSKeyedArchiver archivedDataWithRootObject:expect requiringSecureCoding:NO error:nil];
-        NSKeyedUnarchiver* unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:nil];
-        unarchiver.requiresSecureCoding = NO;
-        actual = [unarchiver decodeTopLevelObjectForKey:NSKeyedArchiveRootObjectKey error:nil];
-    } else {
-        data = [NSKeyedArchiver archivedDataWithRootObject:expect];
-        actual = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-    }
+    NSDictionary *actual = [self roundTripObject:expect];
 
     XCTAssertEqual(0, actual.count);
     XCTAssertEqualObjects(expect, actual);
@@ -63,15 +53,7 @@
     [expect setValue:@[] forKey:@"evidence_directories_writable"];
     XCTAssertEqual(4, expect.count);
 
-    if (@available(iOS 11.0, macCatalyst 13.0, macOS 10.13, tvOS 11, *)) {
-        data = [NSKeyedArchiver archivedDataWithRootObject:expect requiringSecureCoding:NO error:nil];
-        NSKeyedUnarchiver* unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:nil];
-        unarchiver.requiresSecureCoding = NO;
-        actual = [unarchiver decodeTopLevelObjectForKey:NSKeyedArchiveRootObjectKey error:nil];
-    } else {
-        data = [NSKeyedArchiver archivedDataWithRootObject:expect];
-        actual = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-    }
+    actual = [self roundTripObject:expect];
 
     XCTAssertEqual(4, actual.count);
     XCTAssertEqualObjects(expect, actual);
@@ -86,30 +68,8 @@
     XCTAssertNotEqualObjects(z, q);
     XCTAssertNotEqualObjects(p, q);
 
-    NSDictionary *actual;
-    NSData *data;
-
-    if (@available(iOS 11.0, macCatalyst 13.0, macOS 10.13, tvOS 11, *)) {
-        data = [NSKeyedArchiver archivedDataWithRootObject:p requiringSecureCoding:NO error:nil];
-        NSKeyedUnarchiver* unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:nil];
-        unarchiver.requiresSecureCoding = NO;
-        actual = [unarchiver decodeTopLevelObjectForKey:NSKeyedArchiveRootObjectKey error:nil];
-    } else {
-        data = [NSKeyedArchiver archivedDataWithRootObject:p];
-        actual = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-    }
-    XCTAssertEqualObjects(p, actual);
-
-    if (@available(iOS 11.0, macCatalyst 13.0, macOS 10.13, tvOS 11, *)) {
-        data = [NSKeyedArchiver archivedDataWithRootObject:q requiringSecureCoding:NO error:nil];
-        NSKeyedUnarchiver* unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:nil];
-        unarchiver.requiresSecureCoding = NO;
-        actual = [unarchiver decodeTopLevelObjectForKey:NSKeyedArchiveRootObjectKey error:nil];
-    } else {
-        data = [NSKeyedArchiver archivedDataWithRootObject:q];
-        actual = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-    }
-    XCTAssertEqualObjects(q, actual);
+    XCTAssertEqualObjects(p, [self roundTripObject:p]);
+    XCTAssertEqualObjects(q, [self roundTripObject:q]);
 }
 
 - (void)testMacCatalyst {

@@ -37,10 +37,10 @@
     [device beginGeneratingDeviceOrientationNotifications];
     device.proximityMonitoringEnabled = YES;
 
-    CLAuthorizationStatus status = [CLLocationManager authorizationStatus];
+    _manager = [CLLocationManager new];
+    CLAuthorizationStatus status = _manager.authorizationStatus;
     NSLog(@"Ask for permission of location service: status=%d", status);
     if (status == kCLAuthorizationStatusNotDetermined) {
-        _manager = [CLLocationManager new];
         [_manager requestAlwaysAuthorization];
     }
     [_manager startUpdatingLocation];

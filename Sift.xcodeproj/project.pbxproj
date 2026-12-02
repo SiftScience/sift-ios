@@ -425,7 +425,8 @@
 		7168EDF81C7B977500A88245 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastUpgradeCheck = 1200;
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
 				ORGANIZATIONNAME = "Sift Science";
 				TargetAttributes = {
 					7168EE001C7B977500A88245 = {

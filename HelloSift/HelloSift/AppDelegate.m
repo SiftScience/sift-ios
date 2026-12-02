@@ -29,3 +29,9 @@
 }
 
 @end
+
+// The window and its root view controller are created from Main.storyboard,
+// configured via UISceneStoryboardFile in Info.plist.
+@implementation SceneDelegate
+
+@end

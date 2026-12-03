@@ -1,5 +1,9 @@
 # Change Log
 
+## [2.2.8] - 2026-12-03
+### Added
+- Deployment target was upgraded to iOS 15
+
 ## [2.2.7] - 2026-11-09
 ### Added
 - Added public `setScreenTitle:` API to `Sift` to manually set the screen name attached to app state collections (overrides the automatically detected view controller class name; pass `nil` to reset)

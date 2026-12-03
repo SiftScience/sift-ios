@@ -57,7 +57,7 @@ static const SiftQueueConfig SFDefaultEventQueueConfig = {
 - (instancetype)initWithRootDirPath:(NSString *)rootDirPath {
     self = [super init];
     if (self) {
-        _sdkVersion = @"v2.2.7";
+        _sdkVersion = @"v2.2.8";
 
         _rootDirPath = rootDirPath;
 

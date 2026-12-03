@@ -7,6 +7,8 @@ project (for Swift projects the steps are pretty similar).
 
 #### Installing the library
 
+Requirements: iOS 15.0+, Xcode 13+ (Swift Package Manager integration requires swift-tools-version 5.5)
+
 You may get the SDK into your iOS project through  [CocoaPods](http://cocoapods.org/), [Carthage](https://github.com/Carthage/Carthage) and [Swift Package Manager](https://github.com/apple/swift-package-manager)
 
 Through CocoaPods:
@@ -31,12 +33,13 @@ This will create initial files and folders including hidden​ `​.gitignore​
 * Add dependencies in Package.swift: ​`open Package.swift`.
   
   ```
-    // swift-tools-version:5.1
+    // swift-tools-version:5.5
     // The swift-tools-version declares the minimum version of Swift required to build this package.
     import​ ​PackageDescription
     
     let package = Package(
         name: "exampleApp",
+        platforms: [.iOS(.v15)], // sift-ios requires iOS 15.0 or later.
         dependencies: [
             // Dependencies declare other packages that this package depends on.
             ​// .package(url: /* package url */, from: "1.0.0"),

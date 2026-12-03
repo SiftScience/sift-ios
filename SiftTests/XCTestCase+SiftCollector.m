@@ -51,18 +51,44 @@ static NSArray<SiftEvent *> *CapturedEventsSnapshot(void) {
 @implementation XCTestCase (SiftCollector)
 
 - (SiftIosAppStateCollector *)makeQuietCollector {
+    SiftIosAppStateCollector *collector = [[SiftNoLocationAppStateCollector alloc] initWithArchivePath:[self makeCollectorArchivePath]];
+    [self quietCollector:collector];
+    return collector;
+}
+
+- (NSString *)makeCollectorArchivePath {
     NSString *archiveName = [NSString stringWithFormat:@"test_app_state_collector-%07d", arc4random_uniform(1 << 20)];
     NSString *archivePath = [SFCacheDirPath() stringByAppendingPathComponent:archiveName];
     [self addTeardownBlock:^{
         [[NSFileManager defaultManager] removeItemAtPath:archivePath error:nil];
     }];
-    SiftIosAppStateCollector *collector = [[SiftNoLocationAppStateCollector alloc] initWithArchivePath:archivePath];
+    return archivePath;
+}
+
+- (void)quietCollector:(SiftIosAppStateCollector *)collector {
     // Written on _serial, like the collector's own unarchive. The periodic check reads
     // _lastCollectedAt only after a main-queue hop, i.e. after this returns.
     dispatch_sync([collector valueForKey:@"_serial"], ^{
         [collector setValue:@(SFCurrentTime()) forKey:@"_lastCollectedAt"];
     });
-    return collector;
+}
+
+- (id)roundTripObject:(id)object {
+    NSError *error;
+    NSData *data = [NSKeyedArchiver archivedDataWithRootObject:object requiringSecureCoding:NO error:&error];
+    XCTAssertNil(error);
+    XCTAssertNotNil(data);
+    return [self unarchiveData:data];
+}
+
+- (id)unarchiveData:(NSData *)data {
+    NSError *error;
+    NSKeyedUnarchiver *unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:&error];
+    XCTAssertNil(error);
+    unarchiver.requiresSecureCoding = NO;
+    id object = [unarchiver decodeTopLevelObjectForKey:NSKeyedArchiveRootObjectKey error:&error];
+    XCTAssertNil(error);
+    return object;
 }
 
 - (void)startCapturingAppendedEvents {

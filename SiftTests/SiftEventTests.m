@@ -11,6 +11,7 @@
 
 #import "SiftEvent.h"
 #import "SiftEvent+Private.h"
+#import "XCTestCase+SiftCollector.h"
 
 @interface SiftEventTests : XCTestCase
 
@@ -77,6 +78,12 @@
               [[iosDeviceProperties objectForKey:@"evidence_url_schemes_openable"] isKindOfClass:NSArray.class]);
 }
 
+- (void)testUrlSchemesOpenableAbsentWhenNotWhitelisted {
+    NSArray *schemes = [NSBundle.mainBundle objectForInfoDictionaryKey:@"LSApplicationQueriesSchemes"];
+    XCTSkipIf([schemes containsObject:@"cydia"], @"test host whitelists the scheme");
+    XCTAssertNil(SFCollectIosDeviceProperties()[@"evidence_url_schemes_openable"]);
+}
+
 - (void)testEvent {
     SiftEvent *event = [SiftEvent eventWithType:@"type" path:@"path" fields:@{@"key": @"value"}];
     XCTAssertNotNil(event);
@@ -97,17 +104,7 @@
     SiftEvent *expect = [SiftEvent eventWithType:@"type" path:@"path" fields:@{@"key": @"value"}];
     XCTAssertNotNil(expect);
 
-    NSData *data;
-    SiftEvent *actual;
-    if (@available(iOS 11.0, macCatalyst 13.0, macOS 10.13, tvOS 11, *)) {
-        data = [NSKeyedArchiver archivedDataWithRootObject:expect requiringSecureCoding:NO error:nil];
-        NSKeyedUnarchiver* unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:nil];
-        unarchiver.requiresSecureCoding = NO;
-        actual = [unarchiver decodeTopLevelObjectForKey:NSKeyedArchiveRootObjectKey error:nil];
-    } else {
-        data = [NSKeyedArchiver archivedDataWithRootObject:expect];
-        actual = [NSKeyedUnarchiver unarchiveObjectWithData:data];
-    }
+    SiftEvent *actual = [self roundTripObject:expect];
     XCTAssertTrue([expect isEssentiallyEqualTo:actual]);
     XCTAssertEqual(actual.time, expect.time);
 }

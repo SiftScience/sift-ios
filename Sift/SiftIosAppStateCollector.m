@@ -278,9 +278,9 @@ static NSString * const SF_LAST_COLLECTED_AT = @"lastCollectedAt";
 }
 
 - (BOOL)canCollectLocationData {
-    return (CLLocationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways ||
-             CLLocationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse) &&
-            !_disallowCollectingLocationData;
+    return !_disallowCollectingLocationData &&
+            (self->_locationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways ||
+             self->_locationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse);
 }
 
 - (SF_GENERICS(NSArray, NSDictionary *) *)convertReadings:(SiftCircularBuffer *)buffer converter:(void *)converter {

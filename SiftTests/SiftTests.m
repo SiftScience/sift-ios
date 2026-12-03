@@ -1,5 +1,6 @@
 // Copyright (c) 2016 Sift Science. All rights reserved.
 
+@import CoreLocation;
 @import XCTest;
 
 #import "SiftUtils.h"
@@ -8,8 +9,22 @@
 #import "Sift+Private.h"
 #import "SiftIosAppStateCollector.h"
 #import "SiftIosAppStateCollector+Private.h"
+#import "SiftTokenBucket.h"
 #import "SiftUploader.h"
 #import "XCTestCase+SiftCollector.h"
+
+// Overrides the getter so no real authorization query (an XPC call) is made.
+@interface SiftStubAuthorizationLocationManager : CLLocationManager
+@property (nonatomic) CLAuthorizationStatus stubbedStatus;
+@end
+
+@implementation SiftStubAuthorizationLocationManager
+
+- (CLAuthorizationStatus)authorizationStatus {
+    return self.stubbedStatus;
+}
+
+@end
 
 @interface SiftTests : XCTestCase
 
@@ -103,22 +118,46 @@
 }
 
 - (void)testBucketArchive {
-    SiftIosAppStateCollector *_iosAppStateCollector = [[SiftIosAppStateCollector alloc] initWithArchivePath: @"test_app_state_collector"];
+    NSString *archivePath = [self makeCollectorArchivePath];
+    SiftIosAppStateCollector *_iosAppStateCollector = [[SiftIosAppStateCollector alloc] initWithArchivePath:archivePath];
     [_iosAppStateCollector archive];
-    NSData *data = [NSData dataWithContentsOfFile:@"test_app_state_collector"];
-    NSDictionary *actual;
-    if (@available(iOS 11.0, macCatalyst 13.0, macOS 10.13, tvOS 11, *)) {
-        NSKeyedUnarchiver* unarchiver = [[NSKeyedUnarchiver alloc] initForReadingFromData:data error:nil];
-        unarchiver.requiresSecureCoding = NO;
-        actual = [unarchiver decodeTopLevelObjectForKey:NSKeyedArchiveRootObjectKey error:nil];
-    } else {
-        actual = [NSKeyedUnarchiver unarchiveObjectWithData:data];
+    NSData *data = [NSData dataWithContentsOfFile:archivePath];
+    XCTAssertNotNil(data);
+    NSDictionary *actual = [self unarchiveData:data];
+    XCTAssertEqualObjects([NSSet setWithArray:actual.allKeys], ([NSSet setWithObjects:@"bucket", @"lastCollectedAt", nil]));
+    XCTAssertTrue([actual[@"bucket"] isKindOfClass:SiftTokenBucket.class]);
+    XCTAssertTrue([actual[@"lastCollectedAt"] isKindOfClass:NSNumber.class]);
+}
+
+- (void)testCanCollectLocationData {
+    NSString *archivePath = [self makeCollectorArchivePath];
+    SiftIosAppStateCollector *collector = [[SiftIosAppStateCollector alloc] initWithArchivePath:archivePath];
+    [self quietCollector:collector];
+    SiftStubAuthorizationLocationManager *manager = [SiftStubAuthorizationLocationManager new];
+    // Set on main, like the collector's own lazy creation.
+    [collector setValue:manager forKey:@"_locationManager"];
+
+    NSDictionary<NSNumber *, NSNumber *> *expected = @{
+        @(kCLAuthorizationStatusAuthorizedAlways): @YES,
+        @(kCLAuthorizationStatusAuthorizedWhenInUse): @YES,
+        @(kCLAuthorizationStatusDenied): @NO,
+        @(kCLAuthorizationStatusRestricted): @NO,
+        @(kCLAuthorizationStatusNotDetermined): @NO,
+    };
+    for (NSNumber *status in expected) {
+        manager.stubbedStatus = (CLAuthorizationStatus)status.intValue;
+        XCTAssertEqual([collector canCollectLocationData], expected[status].boolValue, @"status %@", status);
     }
-    XCTAssertNotNil(actual);
+
+    collector.disallowCollectingLocationData = YES;
+    manager.stubbedStatus = kCLAuthorizationStatusAuthorizedAlways;
+    XCTAssertFalse([collector canCollectLocationData]);
+    manager.stubbedStatus = kCLAuthorizationStatusAuthorizedWhenInUse;
+    XCTAssertFalse([collector canCollectLocationData]);
 }
 
 - (void)testCollectWithTitle {
-    SiftIosAppStateCollector *_iosAppStateCollector = [[SiftIosAppStateCollector alloc] initWithArchivePath: @"test_app_state_collector"];
+    SiftIosAppStateCollector *_iosAppStateCollector = [[SiftIosAppStateCollector alloc] initWithArchivePath:[self makeCollectorArchivePath]];
     [_iosAppStateCollector requestCollectionWithTitle:nil];
     
     XCTAssertTrue([_sift hasEventQueue: [_sift defaultQueueIdentifier]]);

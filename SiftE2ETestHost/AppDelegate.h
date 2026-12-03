@@ -8,6 +8,12 @@
 
 @interface AppDelegate : UIResponder <UIApplicationDelegate>
 
+@end
+
+// Owns the host's window. Apps built with the iOS 27 SDK must adopt the UIScene life cycle
+// (see UIApplicationSceneManifest in Info.plist), or they fail to launch on iOS 27.
+@interface SceneDelegate : UIResponder <UIWindowSceneDelegate>
+
 @property (strong, nonatomic) UIWindow *window;
 
 @end

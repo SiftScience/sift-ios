@@ -11,7 +11,7 @@
 #import "SiftEvent+Private.h"
 #import "SiftIosAppStateCollector.h"
 
-/** Helpers for tests that observe SiftIosAppStateCollector collections. */
+/** Shared test helpers: SiftIosAppStateCollector collections and archive round-trips. */
 @interface XCTestCase (SiftCollector)
 
 /**
@@ -19,6 +19,21 @@
  * "just happened"), with the production rate limit. It never collects location.
  */
 - (SiftIosAppStateCollector *)makeQuietCollector;
+
+/** A unique collector archive path in the cache dir, removed on teardown. */
+- (NSString *)makeCollectorArchivePath;
+
+/** Keep `collector`'s periodic timer from collecting (a collection "just happened"). */
+- (void)quietCollector:(SiftIosAppStateCollector *)collector;
+
+/**
+ * Archive `object` and unarchive it again (secure coding off), asserting each step
+ * reports no error. Returns the decoded object.
+ */
+- (id)roundTripObject:(id)object;
+
+/** Decode the root object of keyed-archive `data` (secure coding off), asserting no error. */
+- (id)unarchiveData:(NSData *)data;
 
 /**
  * Stub -[Sift appendEvent:] for the rest of the test: events are recorded

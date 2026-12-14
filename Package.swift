@@ -28,7 +28,7 @@ let package = Package(
             path: "Sift",
             exclude: ["Info.plist", "README.md"],
             resources: [
-                .process("../PrivacyInfo.xcprivacy")
+                .copy("PrivacyInfo.xcprivacy")
             ],
             publicHeadersPath: "Public"
         ),

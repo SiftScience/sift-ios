@@ -9,21 +9,8 @@ project (for Swift projects the steps are pretty similar).
 
 Requirements: iOS 15.0+, Xcode 13+ (Swift Package Manager integration requires swift-tools-version 5.5)
 
-You may get the SDK into your iOS project through  [CocoaPods](http://cocoapods.org/), [Carthage](https://github.com/Carthage/Carthage) and [Swift Package Manager](https://github.com/apple/swift-package-manager)
-
-Through CocoaPods:
-
-* Add this to your `Podfile`: `pod 'Sift'` (this uses the latest
-  version).
-
-* Run `pod install`.
-
-Through Carthage:
-
-* Add this to your `Cartfile`: `github "SiftScience/sift-ios"` (this
-  uses the latest version).
-
-* Run `carthage update`.
+You may get the SDK into your iOS project through [Swift Package Manager](https://github.com/apple/swift-package-manager) (recommended) or [Carthage](https://github.com/Carthage/Carthage).
+CocoaPods is no longer supported: `2.2.7` is the last version on the CocoaPods trunk, and later versions are available only via Swift Package Manager or Carthage.
 
 Through Swift Package Manager:
 
@@ -60,6 +47,13 @@ This will create initial files and folders including hidden​ `​.gitignore​
 * Save `Package.swift` file, Xcode will build the package.swift or else ​`swift package generate-xcodeproj`
 (Xcode project is generated and excluded from git by default). 
 You can also use your xcconfig file: ​`swift package generate-xcodeproj --xcconfig-overrides Config.xcconfig`
+
+Through Carthage:
+
+* Add this to your `Cartfile`: `github "SiftScience/sift-ios"` (this
+  uses the latest version).
+
+* Run `carthage update`.
 
 Recommended steps:
 

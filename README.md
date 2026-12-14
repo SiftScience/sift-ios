@@ -10,7 +10,7 @@ project (for Swift projects the steps are pretty similar).
 Requirements: iOS 15.0+, Xcode 13+ (Swift Package Manager integration requires swift-tools-version 5.5)
 
 You may get the SDK into your iOS project through [Swift Package Manager](https://github.com/apple/swift-package-manager) (recommended) or [Carthage](https://github.com/Carthage/Carthage).
-CocoaPods is deprecated: `2.2.7` is the last version on the CocoaPods trunk (see below).
+CocoaPods is no longer supported: `2.2.7` is the last version on the CocoaPods trunk, and later versions are available only via Swift Package Manager or Carthage.
 
 Through Swift Package Manager:
 
@@ -54,37 +54,6 @@ Through Carthage:
   uses the latest version).
 
 * Run `carthage update`.
-
-Through CocoaPods (deprecated):
-
-> **CocoaPods support is deprecated.** The CocoaPods trunk no longer
-> accepts new releases, so `2.2.7` is the last version published to the
-> CocoaPods trunk. `2.2.8` and later are available only via Swift Package
-> Manager, Carthage, or the temporary git-source workaround below.
-> `Sift.podspec` and CocoaPods support will be removed in a future release.
-> Please migrate to Swift Package Manager or Carthage.
-
-* Add one of the following to your `Podfile`:
-
-  * From the CocoaPods trunk (last trunk version, supports iOS 12.0+):
-
-    ```ruby
-    pod 'Sift', '~> 2.2.7'
-    ```
-
-  * **Temporary workaround:** directly from this repository (newer
-    versions, iOS 15.0+):
-
-    ```ruby
-    pod 'Sift', :git => 'https://github.com/SiftScience/sift-ios.git', :tag => 'v2.2.8'
-    ```
-
-    This is not a supported installation method. It only works for
-    release tags that still include `Sift.podspec`, and it will stop
-    working once `Sift.podspec` and CocoaPods support are removed in a
-    future release. Plan to migrate to Swift Package Manager or Carthage.
-
-* Run `pod install`.
 
 Recommended steps:
 
